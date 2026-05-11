@@ -40,20 +40,42 @@ void print_DFS(WeightedGraph const& graph, IDType const start) {
 }
 
 
-template<class T>
+template <class T>
 using min_priority_queue = std::priority_queue<T, std::vector<T>, std::greater<T>>;
 
 // map of node id to pair of cost and parent node id (for path reconstruction)
-std::unordered_map<IDType, std::pair<float, IDType>> Dijkstra(WeightedGraph const& graph, IDType const start, IDType const end) {
-    std::unordered_map<IDType, std::pair<float, IDType>> distances {};
+std::unordered_map<IDType, std::pair<float, IDType>> Dijkstra(WeightedGraph const &graph, IDType const start, IDType const end)
+{
+    std::unordered_map<IDType, std::pair<float, IDType>> distances{};
     // priority queue of pair of current cost from starting node and current node id
     // this will sort node base on the cost (as pair are ordered with lexicographical order)
-    min_priority_queue<std::pair<float, IDType>> to_visit {};
-
+    min_priority_queue<std::pair<float, IDType>> to_visit{};
     to_visit.push({0.0f, start});
 
-    /* TODO */
-    
+    while (!to_visit.empty()) //visite tous les noeuds 
+    {
+        auto [current_cost, current_node] = to_visit.top(); 
+        to_visit.pop();
+        if (current_cost > distances[current_node].first)
+        {
+            continue;
+        }
+        if (current_node == end)
+        {
+            break;
+        }
+
+        for (auto const &edge : graph.get_neighbors(current_node)) // visite les noeuds voisins actuels
+        {
+            float next_cost = current_cost + edge.weight; //coût pour atteindre le voisin
+            if (!distances.contains(edge.to) || next_cost < distances[edge.to].first)
+            {
+                distances[edge.to] = {next_cost, current_node};
+                to_visit.push({next_cost, edge.to});
+            }
+        }
+    }
+
     return distances;
 }
 
